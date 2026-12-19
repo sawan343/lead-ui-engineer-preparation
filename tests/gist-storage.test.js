@@ -16,7 +16,7 @@ function setup(options = {}) {
     addEventListener(type, handler) { this[type] = handler; }
   });
   const ids = ["syncStatus", "connectButton", "token", "connectionForm", "connectedActions",
-    "content", "retrySave", "discardSave", "importProgress", "disconnect"];
+    "content", "retrySave", "discardSave", "importProgress", "disconnect", "refreshProgress"];
   const elements = Object.fromEntries(ids.map(id => [id, element()]));
   const controls = [element(), element()];
   const events = [];
@@ -30,6 +30,7 @@ function setup(options = {}) {
     removeItem: key => session.delete(key)
   };
   const document = {
+    visibilityState: "visible",
     getElementById: id => elements[id],
     querySelectorAll: () => controls,
     addEventListener: (type, handler) => { listeners[type] = handler; },
@@ -39,13 +40,14 @@ function setup(options = {}) {
     addEventListener(type, handler) { listeners[type] = handler; },
     confirm: () => true
   };
-  const remote = { state: options.state || initial(), patches: 0, failPatch: false, created: false };
+  const remote = options.remote || { state: options.state || initial(), patches: 0, failPatch: false, created: false };
   const gist = () => ({
     id: "123", public: false, owner: { login: "tester" },
     files: { [file]: { content: options.invalidJson ? "invalid" : JSON.stringify(remote.state), truncated: false } }
   });
   const fetch = async (url, request = {}) => {
     assert.equal(request.headers.Authorization, "Bearer mock-token");
+    assert.equal(request.cache, "no-store");
     const response = (data, status = 200) => ({ ok: status < 400, status, json: async () => data });
     if (url.endsWith("/user")) return options.unauthorized ? response({}, 401) : response({ login: "tester" });
     if (url.includes("/gists?")) return response(options.duplicates ? [gist(), gist()] : options.noGist && !remote.created ? [] : [gist()]);
@@ -62,7 +64,7 @@ function setup(options = {}) {
       remote.state = JSON.parse(JSON.parse(request.body).files[file].content);
       return response(gist());
     }
-    if (url.endsWith("/gists/123")) return response(gist());
+    if (url.endsWith("/gists/123")) return remote.failRead ? response({}, 503) : response(gist());
     throw new Error(`Unexpected request: ${url}`);
   };
   class CustomEvent {
@@ -74,7 +76,7 @@ function setup(options = {}) {
   elements.token.value = "mock-token";
   const connect = () => elements.connectionForm.submit({ preventDefault() {} });
   return {
-    connect, context, elements, listeners, events, remote, session, controls,
+    connect, context, document, elements, listeners, events, remote, session, controls,
     localReads: () => localReads,
     update: change => { context.change = change; vm.runInContext("progressStore.update(change)", context); }
   };
@@ -104,7 +106,7 @@ test("merges a change with current Gist data and saves it", async () => {
   await waitFor(() => page.events.length > 0);
   page.remote.state.topics.push("1-1");
   page.update({ type: "topic", id: "2-2", checked: true });
-  await waitFor(() => page.elements.syncStatus.textContent === "Saved to GitHub.");
+  await waitFor(() => page.elements.syncStatus.textContent.endsWith("Saved to GitHub."));
   assert.deepEqual(page.remote.state.topics, ["0-0", "1-1", "2-2"]);
   assert.equal(page.remote.patches, 1);
 });
@@ -121,7 +123,7 @@ test("failed saves remain pending until retried or discarded", async () => {
   assert.deepEqual(page.remote.state.missions, []);
   page.remote.failPatch = false;
   page.elements.retrySave.click();
-  await waitFor(() => page.elements.syncStatus.textContent === "Saved to GitHub.");
+  await waitFor(() => page.elements.syncStatus.textContent.endsWith("Saved to GitHub."));
   assert.deepEqual(page.remote.state.missions, ["1-0"]);
   assert.equal(page.controls[0].disabled, false);
 });
@@ -135,7 +137,7 @@ test("one-time import merges old browser progress without deleting it", async ()
   page.connect();
   await waitFor(() => page.events.length > 0);
   page.elements.importProgress.click();
-  await waitFor(() => page.elements.syncStatus.textContent === "Saved to GitHub.");
+  await waitFor(() => page.elements.syncStatus.textContent.endsWith("Saved to GitHub."));
   assert.deepEqual(page.remote.state.topics, ["0-0", "1-1"]);
   assert.deepEqual(page.remote.state.missions, ["0-0"]);
   assert.equal(page.remote.state.theme, "dark");
@@ -174,4 +176,55 @@ test("discarding a failed change restores the last loaded state", async () => {
   assert.equal(page.events.at(-1).detail.topics[0], "0-0");
   assert.equal(page.controls[0].disabled, false);
   assert.equal(page.elements.retrySave.hidden, true);
+});
+
+test("a second device refreshes saved progress on return and with the refresh button", async () => {
+  const remote = { state: initial(), patches: 0, failPatch: false, created: false };
+  const first = setup({ remote });
+  const second = setup({ remote });
+  first.connect();
+  second.connect();
+  await waitFor(() => first.events.length > 0 && second.events.length > 0);
+  first.update({ type: "topic", id: "2-2", checked: true });
+  await waitFor(() => first.elements.syncStatus.textContent.endsWith("Saved to GitHub."));
+  assert.equal(second.events.at(-1).detail.topics.includes("2-2"), false);
+  second.listeners.visibilitychange();
+  await waitFor(() => second.elements.syncStatus.textContent.includes("refreshed"));
+  assert.equal(second.events.at(-1).detail.topics.includes("2-2"), true);
+  first.update({ type: "theme", theme: "dark" });
+  await waitFor(() => first.elements.syncStatus.textContent.endsWith("Saved to GitHub."));
+  second.elements.refreshProgress.click();
+  await waitFor(() => second.events.at(-1).detail.theme === "dark");
+  assert.match(second.elements.syncStatus.textContent, /Connected as tester/);
+});
+
+test("a failed refresh blocks edits until refreshed successfully", async () => {
+  const page = setup();
+  page.connect();
+  await waitFor(() => page.events.length > 0);
+  page.remote.failRead = true;
+  page.elements.refreshProgress.click();
+  await waitFor(() => page.elements.syncStatus.textContent.includes("Could not refresh"));
+  assert.equal(page.controls[0].disabled, true);
+  assert.equal(page.elements.refreshProgress.disabled, false);
+  page.update({ type: "topic", id: "3-0", checked: true });
+  assert.equal(page.remote.patches, 0);
+  page.remote.failRead = false;
+  page.elements.refreshProgress.click();
+  await waitFor(() => page.elements.syncStatus.textContent.includes("refreshed"));
+  assert.equal(page.controls[0].disabled, false);
+});
+
+test("refresh does not overwrite an unsaved change", async () => {
+  const page = setup();
+  page.connect();
+  await waitFor(() => page.events.length > 0);
+  page.remote.failPatch = true;
+  page.update({ type: "mission", id: "0-1", checked: true });
+  await waitFor(() => page.elements.syncStatus.textContent.includes("not saved"));
+  const count = page.events.length;
+  page.listeners.visibilitychange();
+  assert.equal(page.elements.refreshProgress.disabled, true);
+  assert.equal(page.events.length, count);
+  assert.equal(page.elements.retrySave.hidden, false);
 });

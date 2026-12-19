@@ -7,6 +7,8 @@ const progressStore = (() => {
   let state = null;
   let pending = null;
   let busy = false;
+  let stale = false;
+  let login = "";
 
   const empty = () => ({ version: 1, topics: [], missions: [], theme: "light", legacyImported: false });
 
@@ -24,6 +26,7 @@ const progressStore = (() => {
   async function request(path, options = {}) {
     const response = await fetch(`${api}${path}`, {
       ...options,
+      cache: "no-store",
       headers: {
         Accept: "application/vnd.github+json",
         Authorization: `Bearer ${token}`,
@@ -101,12 +104,13 @@ const progressStore = (() => {
 
   function controls() {
     document.querySelectorAll("#content input, #content button, #theme").forEach(control => {
-      control.disabled = busy || Boolean(pending);
+      control.disabled = busy || Boolean(pending) || stale;
     });
     document.getElementById("retrySave").hidden = !pending || busy;
     document.getElementById("discardSave").hidden = !pending || busy;
-    document.getElementById("importProgress").disabled = busy || Boolean(pending);
+    document.getElementById("importProgress").disabled = busy || Boolean(pending) || stale;
     document.getElementById("disconnect").disabled = busy || Boolean(pending);
+    document.getElementById("refreshProgress").disabled = busy || Boolean(pending);
   }
 
   function notify() {
@@ -140,6 +144,7 @@ const progressStore = (() => {
         state = await readGist();
       }
       sessionStorage.setItem(tokenKey, token);
+      login = user.login;
       document.getElementById("token").value = "";
       document.getElementById("connectionForm").hidden = true;
       document.getElementById("connectedActions").hidden = false;
@@ -158,6 +163,25 @@ const progressStore = (() => {
     }
   }
 
+  async function refresh() {
+    if (!state || busy || pending) return;
+    busy = true;
+    controls();
+    status("Refreshing progress from GitHub...");
+    try {
+      state = await readGist();
+      stale = false;
+      notify();
+      status(`Connected as ${login}. Progress refreshed from GitHub.`);
+    } catch (error) {
+      stale = true;
+      status(`Could not refresh progress: ${error.message} Your displayed progress may be out of date. Retry refresh before editing.`, true);
+    } finally {
+      busy = false;
+      controls();
+    }
+  }
+
   async function flush() {
     if (!pending || busy) return;
     busy = true;
@@ -173,7 +197,7 @@ const progressStore = (() => {
       state = next;
       pending = null;
       notify();
-      status("Saved to GitHub.");
+      status(`Connected as ${login}. Saved to GitHub.`);
     } catch (error) {
       status(`${error.message} Your change is not saved. Retry or discard it before leaving.`, true);
     } finally {
@@ -183,7 +207,7 @@ const progressStore = (() => {
   }
 
   function update(change) {
-    if (!state || pending || busy) return;
+    if (!state || pending || busy || stale) return;
     pending = change;
     flush();
   }
@@ -214,6 +238,7 @@ const progressStore = (() => {
       connect(document.getElementById("token").value);
     });
     document.getElementById("retrySave").addEventListener("click", flush);
+    document.getElementById("refreshProgress").addEventListener("click", refresh);
     document.getElementById("discardSave").addEventListener("click", () => {
       pending = null;
       notify();
@@ -234,6 +259,10 @@ const progressStore = (() => {
     });
     const savedToken = sessionStorage.getItem(tokenKey);
     if (savedToken) connect(savedToken);
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") refresh();
   });
 
   window.addEventListener("beforeunload", event => {
