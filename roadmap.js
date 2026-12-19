@@ -55,7 +55,10 @@ const roadmap = [
 const storageKey = "lead-ui-roadmap-progress";
 const saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
 const completed = new Set(saved);
+const topicStorageKey = "lead-ui-preparation-progress";
+const completedTopics = new Set(JSON.parse(localStorage.getItem(topicStorageKey) || "[]"));
 const journey = document.getElementById("journey");
+let sectionIndex = 0;
 
 roadmap.forEach((phase, phaseIndex) => {
   const phaseElement = document.createElement("section");
@@ -83,6 +86,9 @@ roadmap.forEach((phase, phaseIndex) => {
   const grid = card.querySelector(".mission-grid");
   phase.missions.forEach(([title, detail], missionIndex) => {
     const id = `${phaseIndex}-${missionIndex}`;
+    const currentSectionIndex = sectionIndex++;
+    const mission = document.createElement("div");
+    mission.className = "mission-card";
     const label = document.createElement("label");
     label.className = "mission";
     if (completed.has(id)) label.classList.add("done");
@@ -97,7 +103,44 @@ roadmap.forEach((phase, phaseIndex) => {
       localStorage.setItem(storageKey, JSON.stringify([...completed]));
       updateProgress();
     });
-    grid.appendChild(label);
+    mission.appendChild(label);
+
+    const topics = document.createElement("details");
+    topics.className = "mission-topics";
+    const summary = document.createElement("summary");
+    topics.appendChild(summary);
+    const list = document.createElement("div");
+    list.className = "mission-topic-list";
+
+    function updateTopicCount() {
+      const count = sections[currentSectionIndex][1].filter((_, topicIndex) =>
+        completedTopics.has(`${currentSectionIndex}-${topicIndex}`)
+      ).length;
+      summary.textContent = `View topics (${count}/${sections[currentSectionIndex][1].length} complete)`;
+    }
+
+    sections[currentSectionIndex][1].forEach((topic, topicIndex) => {
+      const topicId = `${currentSectionIndex}-${topicIndex}`;
+      const topicLabel = document.createElement("label");
+      topicLabel.className = "mission-topic";
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.checked = completedTopics.has(topicId);
+      const text = document.createElement("span");
+      text.textContent = topic;
+      input.addEventListener("change", () => {
+        if (input.checked) completedTopics.add(topicId);
+        else completedTopics.delete(topicId);
+        localStorage.setItem(topicStorageKey, JSON.stringify([...completedTopics]));
+        updateTopicCount();
+      });
+      topicLabel.append(input, text);
+      list.appendChild(topicLabel);
+    });
+    updateTopicCount();
+    topics.appendChild(list);
+    mission.appendChild(topics);
+    grid.appendChild(mission);
   });
 
   phaseElement.appendChild(card);
@@ -124,7 +167,7 @@ function updateProgress() {
 }
 
 document.getElementById("resetRoadmap").addEventListener("click", () => {
-  if (!window.confirm("Reset all career journey progress?")) return;
+  if (!window.confirm("Reset mission progress? Your individual topic checkboxes will not change.")) return;
   completed.clear();
   localStorage.removeItem(storageKey);
   document.querySelectorAll(".mission input").forEach(input => {

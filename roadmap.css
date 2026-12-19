@@ -87,6 +87,12 @@ h1 span { color: var(--violet); }
 
 main { max-width: 1180px; margin: 0 auto; padding: 0 24px 80px; }
 
+.journey-help {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
 .legend {
   display: flex;
   align-items: center;
@@ -199,13 +205,20 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 80px; }
   gap: 10px;
 }
 
+.mission-card {
+  min-width: 0;
+  border: 1px solid #edf0f6;
+  border-radius: 16px;
+  background: #fbfcff;
+}
+
 .mission {
   display: grid;
   grid-template-columns: 22px 1fr;
   align-items: start;
   gap: 9px;
   min-height: 68px;
-  border: 1px solid #edf0f6;
+  border: 1px solid transparent;
   border-radius: 16px;
   background: #fbfcff;
   padding: 13px;
@@ -219,6 +232,45 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 80px; }
 .mission small { display: block; margin-top: 4px; color: var(--muted); line-height: 1.35; }
 .mission.done { background: #f2fbf7; border-color: #bfe5d5; }
 .mission.done strong { color: #477565; text-decoration: line-through; }
+
+.mission-topics {
+  padding: 0 13px 13px;
+}
+
+.mission-topics summary {
+  color: #4942ad;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.mission-topic-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.mission-topic {
+  display: grid;
+  grid-template-columns: 17px 1fr;
+  gap: 9px;
+  align-items: start;
+  font-size: 13px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.mission-topic input {
+  width: 16px;
+  height: 16px;
+  margin: 1px 0 0;
+  accent-color: var(--violet);
+}
+
+.mission-topic input:checked + span {
+  color: var(--muted);
+  text-decoration: line-through;
+}
 
 @media (max-width: 760px) {
   .page-nav { margin-bottom: -24px; }

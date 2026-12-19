@@ -14,6 +14,10 @@ The checklist is published through GitHub Pages from this repository.
 - Filterable preparation topics
 - Responsive layout for desktop and mobile
 - A visual career-journey view at [`roadmap.html`](roadmap.html)
+- Expandable topics in each journey mission, sharing topic progress with the checklist
+
+The journey's mission checkboxes and reset button are separate from the topic checkboxes.
+Progress is stored locally in the same browser and is not synced across devices.
 
 ## Run locally
 
