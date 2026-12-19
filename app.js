@@ -207,8 +207,6 @@ sections.forEach(([title, topics], sectionIndex) => {
   checklist.appendChild(section);
 });
 
-const allTopics = [...document.queryAll ? document.queryAll(".topic") : document.querySelectorAll(".topic")];
-
 function updateProgress() {
   const topics = document.querySelectorAll(".topic");
   let complete = 0;
