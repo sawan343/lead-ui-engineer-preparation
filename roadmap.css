@@ -23,7 +23,6 @@
 * { box-sizing: border-box; }
 
 body {
-  min-width: 320px;
   margin: 0;
   color: var(--ink);
   background:
@@ -155,7 +154,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 80px; }
 .phase {
   position: relative;
   display: grid;
-  grid-template-columns: 140px 1fr;
+  grid-template-columns: 140px minmax(0, 1fr);
   gap: 22px;
 }
 
@@ -189,6 +188,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 80px; }
 .phase-marker span { color: var(--muted); font-size: 11px; }
 
 .phase-card {
+  min-width: 0;
   border: 1px solid var(--line);
   border-radius: 28px;
   background: rgba(255, 255, 255, .86);
@@ -201,6 +201,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 80px; }
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 16px;
   margin-bottom: 14px;
 }
@@ -211,6 +212,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 80px; }
 .mission-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   gap: 10px;
 }
 
@@ -232,10 +234,10 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 80px; }
   background: #fbfcff;
   padding: 13px;
   cursor: pointer;
-  transition: transform .15s ease, border-color .15s ease, background .15s ease;
+  transition: border-color .15s ease, background .15s ease;
 }
 
-.mission:hover { transform: translateY(-2px); border-color: #ccc7f6; }
+.mission:hover { border-color: #ccc7f6; }
 .mission input { width: 17px; height: 17px; margin: 1px 0 0; accent-color: var(--violet); }
 .mission strong { display: block; font-size: 14px; }
 .mission small { display: block; margin-top: 4px; color: var(--muted); line-height: 1.35; }
@@ -251,6 +253,13 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 80px; }
   cursor: pointer;
   font-size: 13px;
   font-weight: 800;
+  line-height: 1.4;
+}
+
+.mission-topics summary:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 2px;
 }
 
 .mission-topic-list {
@@ -281,6 +290,8 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 80px; }
   text-decoration: line-through;
 }
 
+.mission-topic span { overflow-wrap: anywhere; }
+
 [data-theme="dark"] .score-orbit {
   background:
     radial-gradient(circle, var(--white) 54%, transparent 55%),
@@ -304,10 +315,11 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 80px; }
   .legend { flex-wrap: wrap; }
   #resetRoadmap { width: 100%; margin: 4px 0 0; text-align: left; }
   .journey::before { left: 31px; }
-  .phase { grid-template-columns: 64px 1fr; gap: 12px; }
+  .phase { grid-template-columns: 64px minmax(0, 1fr); gap: 12px; }
   .phase-marker { height: 64px; border-radius: 18px; }
   .phase-marker .number { width: 38px; height: 38px; margin: 0; }
   .phase-marker strong, .phase-marker span { display: none; }
   .phase-card { padding: 16px; border-radius: 20px; }
+  .phase-card-header { gap: 4px 12px; }
   .mission-grid { grid-template-columns: 1fr; }
 }
