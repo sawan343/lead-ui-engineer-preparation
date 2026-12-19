@@ -15,6 +15,7 @@ The checklist is published through GitHub Pages from this repository.
 - Responsive layout for desktop and mobile
 - A visual career-journey view at [`roadmap.html`](roadmap.html)
 - Expandable topics in each journey mission, sharing topic progress with the checklist
+- The complete original preparation list, including data structures and algorithms
 
 The journey's mission checkboxes and reset button are separate from the topic checkboxes.
 Progress is stored locally in the same browser and is not synced across devices.
@@ -22,3 +23,5 @@ Progress is stored locally in the same browser and is not synced across devices.
 ## Run locally
 
 Open `index.html` in a browser, or serve the repository with any static web server.
+
+Run the topic-data checks with `node --test tests/topics.test.js`.

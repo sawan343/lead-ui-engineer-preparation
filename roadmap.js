@@ -49,6 +49,14 @@ const roadmap = [
       ["Leadership & Ownership", "Mentoring, incidents and technical influence"],
       ["Interview Stories", "Metrics, decisions and STAR/CAR examples"]
     ]
+  },
+  {
+    title: "Problem-solving Practice",
+    subtitle: "Additional practice",
+    color: "#635bdf",
+    missions: [
+      ["Data Structures & Algorithms", "Core structures, algorithms and practical UI challenges"]
+    ]
   }
 ];
 

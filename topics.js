@@ -335,3 +335,5 @@ const additionalTopics = [
 
 additionalTopics.forEach((topics, index) => sections[index][1].push(...topics));
 
+sections.push(["Data Structures and Algorithms", []]);
+
