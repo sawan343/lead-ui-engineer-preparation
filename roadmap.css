@@ -1,0 +1,258 @@
+:root {
+  --ink: #172033;
+  --muted: #68738a;
+  --paper: #f7f8fc;
+  --white: #fff;
+  --violet: #635bdf;
+  --violet-soft: #eeedff;
+  --cyan: #35b8c9;
+  --orange: #ff9f43;
+  --green: #2fb383;
+  --line: #dfe4f0;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  min-width: 320px;
+  margin: 0;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 12% 8%, rgba(99, 91, 223, .12), transparent 22rem),
+    radial-gradient(circle at 88% 30%, rgba(53, 184, 201, .11), transparent 24rem),
+    var(--paper);
+  font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.page-nav {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  max-width: 1180px;
+  margin: 18px auto -48px;
+  padding: 0 24px;
+}
+
+.page-nav a {
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 800;
+  padding: 8px 12px;
+  border-radius: 99px;
+}
+
+.page-nav a.active {
+  background: var(--white);
+  color: var(--violet);
+  border: 1px solid var(--line);
+  box-shadow: 0 4px 18px rgba(35, 48, 84, .07);
+}
+
+.journey-header {
+  min-height: 260px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 40px;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 70px 24px 30px;
+}
+
+.eyebrow {
+  margin: 0 0 12px;
+  color: var(--violet);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+h1 {
+  max-width: 760px;
+  margin: 0;
+  font-size: clamp(42px, 7vw, 78px);
+  line-height: .96;
+  letter-spacing: -.055em;
+}
+
+h1 span { color: var(--violet); }
+
+.score-orbit {
+  width: 160px;
+  height: 160px;
+  flex: 0 0 160px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(99, 91, 223, .2);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--white) 54%, transparent 55%),
+    conic-gradient(var(--violet) var(--progress, 0%), #e8eaf2 0);
+  box-shadow: 0 18px 45px rgba(99, 91, 223, .12);
+}
+
+.score-ring {
+  width: 118px;
+  height: 118px;
+  display: grid;
+  align-content: center;
+  text-align: center;
+  border-radius: 50%;
+  background: var(--white);
+}
+
+.score-ring strong { font-size: 34px; }
+.score-ring span { color: var(--muted); font-size: 12px; }
+
+main { max-width: 1180px; margin: 0 auto; padding: 0 24px 80px; }
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 8px 0 18px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  display: inline-block;
+  margin-right: 5px;
+  border-radius: 50%;
+}
+
+.dot.complete { background: var(--green); }
+.dot.active { background: var(--orange); }
+.dot.locked { background: #ccd3e1; }
+
+#resetRoadmap {
+  margin-left: auto;
+  border: 0;
+  border-bottom: 1px solid #aeb6c7;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 800;
+}
+
+.journey {
+  position: relative;
+  display: grid;
+  gap: 28px;
+}
+
+.journey::before {
+  content: "";
+  position: absolute;
+  left: 69px;
+  top: 44px;
+  bottom: 44px;
+  width: 2px;
+  background: linear-gradient(var(--violet), var(--cyan), var(--orange), var(--green));
+  opacity: .22;
+}
+
+.phase {
+  position: relative;
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 22px;
+}
+
+.phase-marker {
+  position: relative;
+  z-index: 1;
+  height: 140px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  border: 1px solid var(--line);
+  border-radius: 34px;
+  background: var(--white);
+  box-shadow: 0 14px 34px rgba(35, 48, 84, .07);
+}
+
+.phase-marker .number {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 5px;
+  border-radius: 50%;
+  color: var(--white);
+  background: var(--violet);
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.phase-marker strong { display: block; font-size: 13px; }
+.phase-marker span { color: var(--muted); font-size: 11px; }
+
+.phase-card {
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: rgba(255, 255, 255, .86);
+  padding: 22px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 16px 40px rgba(35, 48, 84, .06);
+}
+
+.phase-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.phase-card h2 { margin: 0; font-size: 22px; }
+.phase-progress { color: var(--muted); font-size: 12px; font-weight: 800; }
+
+.mission-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mission {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  align-items: start;
+  gap: 9px;
+  min-height: 68px;
+  border: 1px solid #edf0f6;
+  border-radius: 16px;
+  background: #fbfcff;
+  padding: 13px;
+  cursor: pointer;
+  transition: transform .15s ease, border-color .15s ease, background .15s ease;
+}
+
+.mission:hover { transform: translateY(-2px); border-color: #ccc7f6; }
+.mission input { width: 17px; height: 17px; margin: 1px 0 0; accent-color: var(--violet); }
+.mission strong { display: block; font-size: 14px; }
+.mission small { display: block; margin-top: 4px; color: var(--muted); line-height: 1.35; }
+.mission.done { background: #f2fbf7; border-color: #bfe5d5; }
+.mission.done strong { color: #477565; text-decoration: line-through; }
+
+@media (max-width: 760px) {
+  .page-nav { margin-bottom: -24px; }
+  .journey-header { align-items: flex-start; flex-direction: column; padding-top: 56px; }
+  .score-orbit { width: 120px; height: 120px; flex-basis: 120px; }
+  .score-ring { width: 88px; height: 88px; }
+  .score-ring strong { font-size: 28px; }
+  .legend { flex-wrap: wrap; }
+  #resetRoadmap { width: 100%; margin: 4px 0 0; text-align: left; }
+  .journey::before { left: 31px; }
+  .phase { grid-template-columns: 64px 1fr; gap: 12px; }
+  .phase-marker { height: 64px; border-radius: 18px; }
+  .phase-marker .number { width: 38px; height: 38px; margin: 0; }
+  .phase-marker strong, .phase-marker span { display: none; }
+  .phase-card { padding: 16px; border-radius: 20px; }
+  .mission-grid { grid-template-columns: 1fr; }
+}

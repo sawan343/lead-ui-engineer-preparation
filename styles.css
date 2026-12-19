@@ -11,6 +11,29 @@
 
 * { box-sizing: border-box; }
 
+.page-nav {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  max-width: 1120px;
+  margin: 18px auto -20px;
+  padding: 0 24px;
+}
+
+.page-nav a {
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 800;
+  padding: 8px 12px;
+  border-radius: 99px;
+}
+
+.page-nav a.active {
+  background: var(--surface);
+  color: var(--primary);
+  border: 1px solid var(--border);
+}
+
 body {
   margin: 0;
   background: var(--background);

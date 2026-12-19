@@ -13,6 +13,7 @@ The checklist is published through GitHub Pages from this repository.
 - Progress saved in the browser
 - Filterable preparation topics
 - Responsive layout for desktop and mobile
+- A visual career-journey view at [`roadmap.html`](roadmap.html)
 
 ## Run locally
 

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lead UI Engineer Career Journey</title>
+  <meta name="description" content="A creative visual roadmap for Lead UI Engineer preparation">
+  <link rel="stylesheet" href="roadmap.css">
+</head>
+<body>
+  <nav class="page-nav" aria-label="Preparation views">
+    <a href="index.html">Checklist</a>
+    <a class="active" href="roadmap.html">Career journey</a>
+  </nav>
+
+  <header class="journey-header">
+    <div>
+      <p class="eyebrow">Your preparation journey</p>
+      <h1>Build the Lead UI Engineer <span>you</span></h1>
+    </div>
+    <div class="score-orbit" aria-label="Overall roadmap progress">
+      <div class="score-ring">
+        <strong id="progressPercent">0%</strong>
+        <span>complete</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="legend" aria-label="Roadmap legend">
+      <div><i class="dot complete"></i> Complete</div>
+      <div><i class="dot active"></i> In progress</div>
+      <div><i class="dot locked"></i> Upcoming</div>
+      <button id="resetRoadmap" type="button">Reset journey</button>
+    </section>
+
+    <section id="journey" class="journey" aria-label="Preparation roadmap"></section>
+  </main>
+
+  <script src="roadmap.js"></script>
+</body>
+</html>
