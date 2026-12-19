@@ -11,6 +11,7 @@ The checklist is published through GitHub Pages from this repository.
 - Organized preparation phases
 - Checkbox-based progress tracking
 - Progress saved in the browser
+- Light and dark themes, saved in the browser across both pages
 - Filterable preparation topics
 - Responsive layout for desktop and mobile
 - A visual career-journey view at [`roadmap.html`](roadmap.html)
@@ -24,4 +25,4 @@ Progress is stored locally in the same browser and is not synced across devices.
 
 Open `index.html` in a browser, or serve the repository with any static web server.
 
-Run the topic-data checks with `node --test tests/topics.test.js`.
+Run the checks with `node --test tests/*.test.js`.

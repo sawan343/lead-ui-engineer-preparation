@@ -11,6 +11,15 @@
   --line: #dfe4f0;
 }
 
+[data-theme="dark"] {
+  --ink: #edf2fb;
+  --muted: #b5c1d4;
+  --paper: #111827;
+  --white: #1d293b;
+  --violet: #bbb5ff;
+  --line: #41506a;
+}
+
 * { box-sizing: border-box; }
 
 body {
@@ -271,6 +280,20 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 80px; }
   color: var(--muted);
   text-decoration: line-through;
 }
+
+[data-theme="dark"] .score-orbit {
+  background:
+    radial-gradient(circle, var(--white) 54%, transparent 55%),
+    conic-gradient(var(--violet) var(--progress, 0%), #38465d 0);
+}
+[data-theme="dark"] .phase-marker .number { color: #171438; }
+[data-theme="dark"] .phase-card { background: rgba(29, 41, 59, .95); }
+[data-theme="dark"] .mission-card,
+[data-theme="dark"] .mission { background: #253149; border-color: #41506a; }
+[data-theme="dark"] .mission:hover { border-color: #bbb5ff; }
+[data-theme="dark"] .mission.done { background: #193d38; border-color: #59bfa0; }
+[data-theme="dark"] .mission.done strong { color: #b8e4d3; }
+[data-theme="dark"] .mission-topics summary { color: #c9c4ff; }
 
 @media (max-width: 760px) {
   .page-nav { margin-bottom: -24px; }

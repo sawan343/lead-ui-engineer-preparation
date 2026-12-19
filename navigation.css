@@ -1,9 +1,45 @@
 .page-nav {
   display: flex;
   justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   max-width: 1180px;
   padding: 0 24px;
+}
+
+.theme-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #68738a;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.theme-control select {
+  padding: 7px 8px;
+  border: 1px solid #dfe4f0;
+  border-radius: 8px;
+  background: #fff;
+  color: #172033;
+  font: inherit;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+[data-theme="dark"] .page-nav a,
+[data-theme="dark"] .theme-control {
+  color: #b6c2d6;
+}
+
+[data-theme="dark"] .page-nav a.active,
+[data-theme="dark"] .theme-control select {
+  background: #253149;
+  color: #ecebff;
+  border-color: #475671;
 }
 
 .page-nav a {
