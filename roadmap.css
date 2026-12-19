@@ -25,27 +25,7 @@ body {
 }
 
 .page-nav {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  max-width: 1180px;
   margin: 18px auto -48px;
-  padding: 0 24px;
-}
-
-.page-nav a {
-  color: var(--muted);
-  text-decoration: none;
-  font-weight: 800;
-  padding: 8px 12px;
-  border-radius: 99px;
-}
-
-.page-nav a.active {
-  background: var(--white);
-  color: var(--violet);
-  border: 1px solid var(--line);
-  box-shadow: 0 4px 18px rgba(35, 48, 84, .07);
 }
 
 .journey-header {
