@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Lead UI Engineer Career Journey</title>
   <meta name="description" content="A creative visual roadmap for Lead UI Engineer preparation">
+  <script src="gist-storage.js"></script>
   <script src="theme.js"></script>
   <link rel="stylesheet" href="roadmap.css">
   <link rel="stylesheet" href="navigation.css">
@@ -14,12 +15,32 @@
     <a href="index.html">Checklist</a>
     <a class="active" href="roadmap.html">Career journey</a>
     <label class="theme-control">Theme
-      <select id="theme" aria-label="Color theme">
+      <select id="theme" aria-label="Color theme" disabled>
         <option value="light">Light</option>
         <option value="dark">Dark</option>
       </select>
     </label>
   </nav>
+  <section class="sync-panel" aria-label="GitHub synchronization">
+    <form id="connectionForm">
+      <label for="token">GitHub personal access token</label>
+      <div class="sync-connect">
+        <input id="token" type="password" autocomplete="off" required>
+        <button id="connectButton" type="submit">Connect GitHub</button>
+      </div>
+      <p>Use a token with Gist access. It stays in this tab session and can access your Gists. Secret Gists can be viewed by anyone with their URL. <a href="https://github.com/settings/tokens" target="_blank" rel="noopener noreferrer">Create a token</a></p>
+    </form>
+    <div id="connectedActions" class="sync-actions" hidden>
+      <button id="importProgress" type="button">Import browser progress</button>
+      <button id="disconnect" type="button">Disconnect</button>
+    </div>
+    <p id="syncStatus" role="status" aria-live="polite">Connect to load and save your progress.</p>
+    <div class="sync-actions">
+      <button id="retrySave" type="button" hidden>Retry saving</button>
+      <button id="discardSave" type="button" hidden>Discard unsaved change</button>
+    </div>
+  </section>
+  <div id="content" hidden>
 
   <header class="journey-header">
     <div>
@@ -45,6 +66,7 @@
 
     <section id="journey" class="journey" aria-label="Preparation roadmap"></section>
   </main>
+  </div>
 
   <script src="topics.js"></script>
   <script src="initial-topics.js"></script>

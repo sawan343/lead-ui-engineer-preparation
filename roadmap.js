@@ -60,11 +60,6 @@ const roadmap = [
   }
 ];
 
-const storageKey = "lead-ui-roadmap-progress";
-const saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
-const completed = new Set(saved);
-const topicStorageKey = "lead-ui-preparation-progress";
-const completedTopics = new Set(JSON.parse(localStorage.getItem(topicStorageKey) || "[]"));
 const journey = document.getElementById("journey");
 let sectionIndex = 0;
 
@@ -99,17 +94,15 @@ roadmap.forEach((phase, phaseIndex) => {
     mission.className = "mission-card";
     const label = document.createElement("label");
     label.className = "mission";
-    if (completed.has(id)) label.classList.add("done");
+    label.dataset.id = id;
     label.innerHTML = `
-      <input type="checkbox" ${completed.has(id) ? "checked" : ""}>
+      <input type="checkbox">
       <div><strong>${title}</strong><small>${detail}</small></div>`;
 
     label.querySelector("input").addEventListener("change", event => {
-      if (event.target.checked) completed.add(id);
-      else completed.delete(id);
       label.classList.toggle("done", event.target.checked);
-      localStorage.setItem(storageKey, JSON.stringify([...completed]));
       updateProgress();
+      progressStore.update({ type: "mission", id, checked: event.target.checked });
     });
     mission.appendChild(label);
 
@@ -120,32 +113,22 @@ roadmap.forEach((phase, phaseIndex) => {
     const list = document.createElement("div");
     list.className = "mission-topic-list";
 
-    function updateTopicCount() {
-      const count = sections[currentSectionIndex][1].filter((_, topicIndex) =>
-        completedTopics.has(`${currentSectionIndex}-${topicIndex}`)
-      ).length;
-      summary.textContent = `View topics (${count}/${sections[currentSectionIndex][1].length} complete)`;
-    }
-
     sections[currentSectionIndex][1].forEach((topic, topicIndex) => {
       const topicId = `${currentSectionIndex}-${topicIndex}`;
       const topicLabel = document.createElement("label");
       topicLabel.className = "mission-topic";
+      topicLabel.dataset.id = topicId;
       const input = document.createElement("input");
       input.type = "checkbox";
-      input.checked = completedTopics.has(topicId);
       const text = document.createElement("span");
       text.textContent = topic;
       input.addEventListener("change", () => {
-        if (input.checked) completedTopics.add(topicId);
-        else completedTopics.delete(topicId);
-        localStorage.setItem(topicStorageKey, JSON.stringify([...completedTopics]));
-        updateTopicCount();
+        updateTopicCounts();
+        progressStore.update({ type: "topic", id: topicId, checked: input.checked });
       });
       topicLabel.append(input, text);
       list.appendChild(topicLabel);
     });
-    updateTopicCount();
     topics.appendChild(list);
     mission.appendChild(topics);
     grid.appendChild(mission);
@@ -174,15 +157,38 @@ function updateProgress() {
   });
 }
 
+function updateTopicCounts() {
+  document.querySelectorAll(".mission-topics").forEach(topics => {
+    const inputs = [...topics.querySelectorAll("input")];
+    const count = inputs.filter(input => input.checked).length;
+    topics.querySelector("summary").textContent = `View topics (${count}/${inputs.length} complete)`;
+  });
+}
+
 document.getElementById("resetRoadmap").addEventListener("click", () => {
   if (!window.confirm("Reset mission progress? Your individual topic checkboxes will not change.")) return;
-  completed.clear();
-  localStorage.removeItem(storageKey);
   document.querySelectorAll(".mission input").forEach(input => {
     input.checked = false;
     input.closest(".mission").classList.remove("done");
   });
   updateProgress();
+  progressStore.update({ type: "resetMissions" });
+});
+
+document.addEventListener("progress-updated", event => {
+  const completed = new Set(event.detail.missions);
+  const completedTopics = new Set(event.detail.topics);
+  document.querySelectorAll(".mission").forEach(label => {
+    const checked = completed.has(label.dataset.id);
+    label.querySelector("input").checked = checked;
+    label.classList.toggle("done", checked);
+  });
+  document.querySelectorAll(".mission-topic").forEach(label => {
+    label.querySelector("input").checked = completedTopics.has(label.dataset.id);
+  });
+  updateProgress();
+  updateTopicCounts();
 });
 
 updateProgress();
+updateTopicCounts();

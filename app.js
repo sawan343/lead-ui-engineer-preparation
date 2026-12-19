@@ -1,6 +1,3 @@
-const storageKey = "lead-ui-preparation-progress";
-const saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
-const completed = new Set(saved);
 const checklist = document.getElementById("checklist");
 
 sections.forEach(([title, topics], sectionIndex) => {
@@ -20,18 +17,14 @@ sections.forEach(([title, topics], sectionIndex) => {
     const id = `${sectionIndex}-${topicIndex}`;
     const label = document.createElement("label");
     label.className = "topic";
-    label.dataset.done = completed.has(id) ? "true" : "false";
-    if (completed.has(id)) label.classList.add("done");
-    label.innerHTML = `<input type="checkbox" ${completed.has(id) ? "checked" : ""}><span>${topic}</span>`;
+    label.dataset.id = id;
+    label.innerHTML = `<input type="checkbox"><span>${topic}</span>`;
 
     const input = label.querySelector("input");
     input.addEventListener("change", () => {
-      if (input.checked) completed.add(id);
-      else completed.delete(id);
       label.classList.toggle("done", input.checked);
-      label.dataset.done = input.checked ? "true" : "false";
-      localStorage.setItem(storageKey, JSON.stringify([...completed]));
       updateProgress();
+      progressStore.update({ type: "topic", id, checked: input.checked });
     });
     list.appendChild(label);
   });
@@ -87,11 +80,20 @@ document.querySelectorAll(".filter").forEach(button => {
 
 document.getElementById("resetButton").addEventListener("click", () => {
   if (!window.confirm("Reset all preparation progress?")) return;
-  completed.clear();
-  localStorage.removeItem(storageKey);
   document.querySelectorAll(".topic input").forEach(input => {
     input.checked = false;
     input.closest(".topic").classList.remove("done");
+  });
+  updateProgress();
+  progressStore.update({ type: "resetTopics" });
+});
+
+document.addEventListener("progress-updated", event => {
+  const completed = new Set(event.detail.topics);
+  document.querySelectorAll(".topic").forEach(label => {
+    const checked = completed.has(label.dataset.id);
+    label.querySelector("input").checked = checked;
+    label.classList.toggle("done", checked);
   });
   updateProgress();
 });

@@ -4,8 +4,7 @@ const path = require("node:path");
 const test = require("node:test");
 const vm = require("node:vm");
 
-function setup(initialValue) {
-  const entries = new Map(initialValue ? [["lead-ui-preparation-theme", initialValue]] : []);
+test("theme follows loaded Gist data and saves selections through the store", () => {
   const listeners = {};
   const control = {
     value: "light",
@@ -16,35 +15,18 @@ function setup(initialValue) {
     getElementById() { return control; },
     addEventListener(type, handler) { listeners[type] = handler; }
   };
-  const localStorage = {
-    getItem(key) { return entries.get(key) ?? null; },
-    setItem(key, value) { entries.set(key, value); }
-  };
-  const window = { addEventListener(type, handler) { listeners[type] = handler; } };
+  const changes = [];
+  const progressStore = { update(change) { changes.push(change); } };
   vm.runInNewContext(readFileSync(path.join(__dirname, "..", "theme.js"), "utf8"), {
-    document, localStorage, window
+    document, progressStore
   });
-  return { document, control, listeners, localStorage };
-}
-
-test("applies a saved theme before content loads and defaults to light", () => {
-  assert.equal(setup().document.documentElement.dataset.theme, "light");
-  assert.equal(setup("invalid").document.documentElement.dataset.theme, "light");
-  const page = setup("dark");
-  assert.equal(page.document.documentElement.dataset.theme, "dark");
-  page.listeners.DOMContentLoaded();
-  assert.equal(page.control.value, "dark");
-});
-
-test("persists choices and reflects changes from another page", () => {
-  const page = setup();
-  page.listeners.DOMContentLoaded();
-  page.control.value = "dark";
-  page.listeners.change();
-  assert.equal(page.document.documentElement.dataset.theme, "dark");
-  assert.equal(page.localStorage.getItem("lead-ui-preparation-theme"), "dark");
-  page.localStorage.setItem("lead-ui-preparation-theme", "light");
-  page.listeners.storage({ key: "lead-ui-preparation-theme" });
-  assert.equal(page.document.documentElement.dataset.theme, "light");
-  assert.equal(page.control.value, "light");
+  listeners.DOMContentLoaded();
+  listeners["progress-updated"]({ detail: { theme: "dark" } });
+  assert.equal(document.documentElement.dataset.theme, "dark");
+  assert.equal(control.value, "dark");
+  control.value = "light";
+  listeners.change({ target: control });
+  assert.equal(document.documentElement.dataset.theme, "light");
+  assert.equal(changes[0].type, "theme");
+  assert.equal(changes[0].theme, "light");
 });
