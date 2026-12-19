@@ -245,6 +245,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 80px; }
 .mission.done strong { color: #477565; text-decoration: line-through; }
 
 .mission-topics {
+  margin-top: 10px;
   padding: 0 13px 13px;
 }
 
