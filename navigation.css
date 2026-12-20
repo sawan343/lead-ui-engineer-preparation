@@ -95,6 +95,21 @@
 }
 .sync-panel button:disabled { opacity: .6; cursor: not-allowed; }
 .sync-actions:not(:empty) { margin-top: 10px; }
+.sync-status { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.sync-status p { margin: 0; }
+.sync-loader {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: sync-spin .8s linear infinite;
+}
+@keyframes sync-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .sync-loader { animation: none; }
+}
 .sync-error { color: #a02323; font-weight: 700; }
 
 [data-theme="dark"] .sync-panel {

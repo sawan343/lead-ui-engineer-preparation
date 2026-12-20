@@ -15,9 +15,10 @@ function setup(options = {}) {
     classList: { toggle() {} },
     addEventListener(type, handler) { this[type] = handler; }
   });
-  const ids = ["syncStatus", "connectButton", "token", "connectionForm", "connectedActions",
+  const ids = ["syncStatus", "syncLoader", "connectButton", "token", "connectionForm", "connectedActions",
     "content", "retrySave", "discardSave", "importProgress", "disconnect", "refreshProgress"];
   const elements = Object.fromEntries(ids.map(id => [id, element()]));
+  elements.syncLoader.hidden = true;
   const controls = [element(), element()];
   const events = [];
   const session = new Map();
@@ -48,6 +49,7 @@ function setup(options = {}) {
   const fetch = async (url, request = {}) => {
     assert.equal(request.headers.Authorization, "Bearer mock-token");
     assert.equal(request.cache, "no-store");
+    if (options.beforeFetch) await options.beforeFetch(url, request);
     const response = (data, status = 200) => ({ ok: status < 400, status, json: async () => data });
     if (url.endsWith("/user")) return options.unauthorized ? response({}, 401) : response({ login: "tester" });
     if (url.includes("/gists?")) return response(options.duplicates ? [gist(), gist()] : options.noGist && !remote.created ? [] : [gist()]);
@@ -227,4 +229,62 @@ test("refresh does not overwrite an unsaved change", async () => {
   assert.equal(page.elements.refreshProgress.disabled, true);
   assert.equal(page.events.length, count);
   assert.equal(page.elements.retrySave.hidden, false);
+});
+
+test("both pages include the shared loader and accessible status", () => {
+  for (const name of ["index.html", "roadmap.html"]) {
+    const html = readFileSync(path.join(__dirname, "..", name), "utf8");
+    assert.match(html, /id="syncLoader"[^>]*aria-hidden="true"[^>]*hidden/);
+    assert.match(html, /id="syncStatus"[^>]*role="status"/);
+  }
+});
+
+test("loader remains visible during connection, refresh and save and hides on success or failure", async () => {
+  let release;
+  let block = true;
+  const page = setup({ beforeFetch: () => block ? new Promise(resolve => { release = resolve; }) : undefined });
+  assert.equal(page.elements.syncLoader.hidden, true);
+  page.connect();
+  assert.equal(page.elements.syncLoader.hidden, false);
+  block = false;
+  release();
+  await waitFor(() => page.elements.syncStatus.textContent.includes("Progress is saved"));
+  assert.equal(page.elements.syncLoader.hidden, true);
+
+  block = true;
+  page.remote.failRead = true;
+  page.elements.refreshProgress.click();
+  assert.equal(page.elements.syncLoader.hidden, false);
+  block = false;
+  release();
+  await waitFor(() => page.elements.syncStatus.textContent.includes("Could not refresh"));
+  assert.equal(page.elements.syncLoader.hidden, true);
+
+  page.remote.failRead = false;
+  page.elements.refreshProgress.click();
+  await waitFor(() => page.elements.syncStatus.textContent.includes("refreshed"));
+  block = true;
+  page.update({ type: "topic", id: "2-2", checked: true });
+  assert.equal(page.elements.syncLoader.hidden, false);
+  block = false;
+  release();
+  await waitFor(() => page.elements.syncStatus.textContent.endsWith("Saved to GitHub."));
+  assert.equal(page.elements.syncLoader.hidden, true);
+
+  page.remote.failPatch = true;
+  block = true;
+  page.update({ type: "topic", id: "3-3", checked: true });
+  assert.equal(page.elements.syncLoader.hidden, false);
+  block = false;
+  release();
+  await waitFor(() => page.elements.syncStatus.textContent.includes("not saved"));
+  assert.equal(page.elements.syncLoader.hidden, true);
+});
+
+test("loader hides when connection fails", async () => {
+  const page = setup({ unauthorized: true });
+  page.connect();
+  assert.equal(page.elements.syncLoader.hidden, false);
+  await waitFor(() => page.elements.syncStatus.textContent.includes("(401)"));
+  assert.equal(page.elements.syncLoader.hidden, true);
 });
