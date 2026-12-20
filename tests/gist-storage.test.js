@@ -15,10 +15,11 @@ function setup(options = {}) {
     classList: { toggle() {} },
     addEventListener(type, handler) { this[type] = handler; }
   });
-  const ids = ["syncStatus", "syncLoader", "connectButton", "token", "connectionForm", "connectedActions",
+  const ids = ["syncStatus", "syncLoader", "pageLoader", "connectButton", "token", "connectionForm", "connectedActions",
     "content", "retrySave", "discardSave", "importProgress", "disconnect", "refreshProgress"];
   const elements = Object.fromEntries(ids.map(id => [id, element()]));
   elements.syncLoader.hidden = true;
+  elements.pageLoader.hidden = true;
   const controls = [element(), element()];
   const events = [];
   const session = new Map();
@@ -235,6 +236,7 @@ test("both pages include the shared loader and accessible status", () => {
   for (const name of ["index.html", "roadmap.html"]) {
     const html = readFileSync(path.join(__dirname, "..", name), "utf8");
     assert.match(html, /id="syncLoader"[^>]*aria-hidden="true"[^>]*hidden/);
+    assert.match(html, /id="pageLoader"[^>]*aria-hidden="true"[^>]*hidden/);
     assert.match(html, /id="syncStatus"[^>]*role="status"/);
   }
 });
@@ -244,21 +246,26 @@ test("loader remains visible during connection, refresh and save and hides on su
   let block = true;
   const page = setup({ beforeFetch: () => block ? new Promise(resolve => { release = resolve; }) : undefined });
   assert.equal(page.elements.syncLoader.hidden, true);
+  assert.equal(page.elements.pageLoader.hidden, true);
   page.connect();
   assert.equal(page.elements.syncLoader.hidden, false);
+  assert.equal(page.elements.pageLoader.hidden, false);
   block = false;
   release();
   await waitFor(() => page.elements.syncStatus.textContent.includes("Progress is saved"));
   assert.equal(page.elements.syncLoader.hidden, true);
+  assert.equal(page.elements.pageLoader.hidden, true);
 
   block = true;
   page.remote.failRead = true;
   page.elements.refreshProgress.click();
   assert.equal(page.elements.syncLoader.hidden, false);
+  assert.equal(page.elements.pageLoader.hidden, false);
   block = false;
   release();
   await waitFor(() => page.elements.syncStatus.textContent.includes("Could not refresh"));
   assert.equal(page.elements.syncLoader.hidden, true);
+  assert.equal(page.elements.pageLoader.hidden, true);
 
   page.remote.failRead = false;
   page.elements.refreshProgress.click();
@@ -266,25 +273,48 @@ test("loader remains visible during connection, refresh and save and hides on su
   block = true;
   page.update({ type: "topic", id: "2-2", checked: true });
   assert.equal(page.elements.syncLoader.hidden, false);
+  assert.equal(page.elements.pageLoader.hidden, false);
   block = false;
   release();
   await waitFor(() => page.elements.syncStatus.textContent.endsWith("Saved to GitHub."));
   assert.equal(page.elements.syncLoader.hidden, true);
+  assert.equal(page.elements.pageLoader.hidden, true);
 
   page.remote.failPatch = true;
   block = true;
   page.update({ type: "topic", id: "3-3", checked: true });
   assert.equal(page.elements.syncLoader.hidden, false);
+  assert.equal(page.elements.pageLoader.hidden, false);
   block = false;
   release();
   await waitFor(() => page.elements.syncStatus.textContent.includes("not saved"));
   assert.equal(page.elements.syncLoader.hidden, true);
+  assert.equal(page.elements.pageLoader.hidden, true);
 });
 
 test("loader hides when connection fails", async () => {
   const page = setup({ unauthorized: true });
   page.connect();
   assert.equal(page.elements.syncLoader.hidden, false);
+  assert.equal(page.elements.pageLoader.hidden, false);
   await waitFor(() => page.elements.syncStatus.textContent.includes("(401)"));
   assert.equal(page.elements.syncLoader.hidden, true);
+  assert.equal(page.elements.pageLoader.hidden, true);
+});
+
+test("full-page loader stays visible while a theme change is saved after reading the Gist", async () => {
+  let releasePatch;
+  const page = setup({
+    beforeFetch: (_url, request) => request.method === "PATCH"
+      ? new Promise(resolve => { releasePatch = resolve; })
+      : undefined
+  });
+  page.connect();
+  await waitFor(() => page.events.length > 0);
+  page.update({ type: "theme", theme: "dark" });
+  await waitFor(() => releasePatch);
+  assert.equal(page.elements.pageLoader.hidden, false);
+  releasePatch();
+  await waitFor(() => page.elements.syncStatus.textContent.endsWith("Saved to GitHub."));
+  assert.equal(page.elements.pageLoader.hidden, true);
 });
