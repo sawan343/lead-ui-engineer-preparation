@@ -102,6 +102,11 @@ const progressStore = (() => {
     element.classList.toggle("sync-error", error);
   }
 
+  function setBusy(value) {
+    busy = value;
+    document.getElementById("syncLoader").hidden = !value;
+  }
+
   function controls() {
     document.querySelectorAll("#content input, #content button, #theme").forEach(control => {
       control.disabled = busy || Boolean(pending) || stale;
@@ -120,7 +125,7 @@ const progressStore = (() => {
 
   async function connect(value) {
     token = value.trim();
-    busy = true;
+    setBusy(true);
     document.getElementById("connectButton").disabled = true;
     status("Connecting to GitHub...");
     try {
@@ -149,23 +154,22 @@ const progressStore = (() => {
       document.getElementById("connectionForm").hidden = true;
       document.getElementById("connectedActions").hidden = false;
       document.getElementById("content").hidden = false;
-      busy = false;
       notify();
-      controls();
       status(`Connected as ${user.login}. Progress is saved in a secret Gist.`);
     } catch (error) {
       token = "";
       sessionStorage.removeItem(tokenKey);
       status(error.message, true);
     } finally {
-      busy = false;
+      setBusy(false);
       document.getElementById("connectButton").disabled = false;
+      if (state) controls();
     }
   }
 
   async function refresh() {
     if (!state || busy || pending) return;
-    busy = true;
+    setBusy(true);
     controls();
     status("Refreshing progress from GitHub...");
     try {
@@ -177,14 +181,14 @@ const progressStore = (() => {
       stale = true;
       status(`Could not refresh progress: ${error.message} Your displayed progress may be out of date. Retry refresh before editing.`, true);
     } finally {
-      busy = false;
+      setBusy(false);
       controls();
     }
   }
 
   async function flush() {
     if (!pending || busy) return;
-    busy = true;
+    setBusy(true);
     controls();
     status("Saving to GitHub...");
     try {
@@ -201,7 +205,7 @@ const progressStore = (() => {
     } catch (error) {
       status(`${error.message} Your change is not saved. Retry or discard it before leaving.`, true);
     } finally {
-      busy = false;
+      setBusy(false);
       controls();
     }
   }
