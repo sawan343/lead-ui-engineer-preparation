@@ -105,6 +105,7 @@ const progressStore = (() => {
   function setBusy(value) {
     busy = value;
     document.getElementById("syncLoader").hidden = !value;
+    document.getElementById("pageLoader").hidden = !value;
   }
 
   function controls() {
